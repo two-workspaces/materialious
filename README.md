@@ -48,7 +48,14 @@ The stack is four services: Materialious, Invidious, Invidious Companion and Pos
 
 **Invidious restarts itself every hour.** Upstream says Invidious [must be restarted often](https://docs.invidious.io/installation/), ideally every hour. A small wrapper does that, and restarts it sooner if it reaches 90% of its memory limit, so the container never goes down. A restart takes a few seconds. Change the interval with `RESTART_EVERY` (seconds) and the memory threshold with `MEMORY_PCT` on the Invidious service.
 
-**Upgrading.** Both images are built from the [template source](https://github.com/two-workspaces/materialious): Materialious from the `FROM` tag in `Dockerfile`, Invidious from `invidious/Dockerfile`. Bump them in your fork, then point the services at your fork's images. Bump Invidious and Companion together, using the newest dated tags on [quay.io](https://quay.io/repository/invidious/invidious?tab=tags). If metadata starts failing with "YouTube API returned status code 400", a fresh Invidious image is usually the fix.
+**Upgrading.** Railway doesn't offer updates for these images, so an existing deploy changes them by hand:
+
+1. Back up the Materialious volume with Railway's volume backups.
+2. On the Materialious service, open Settings > Source and set the image to the one named in [template-config.json](https://github.com/two-workspaces/materialious/blob/main/template-config.json), then deploy. The Invidious service works the same way.
+
+Going from Materialious 1.18 to 1.19 signs everyone out once; passwords, subscriptions and history stay. It also converts the stored passwords, so nobody can sign in if you put the 1.18 image back: restore the volume backup as well.
+
+To run other versions, fork the repo and bump the `FROM` tags: Materialious in `Dockerfile`, Invidious in `invidious/Dockerfile`. Bump Invidious and Companion together, using the newest dated tags on [quay.io](https://quay.io/repository/invidious/invidious?tab=tags). If metadata starts failing with "YouTube API returned status code 400", a fresh Invidious image is usually the fix.
 
 **Back up.** Materialious accounts live in `/materialious-data` on the Materialious volume. Use Railway's volume backups.
 

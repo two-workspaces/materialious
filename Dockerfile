@@ -1,4 +1,4 @@
-FROM wardpearce/materialious-full:1.18.11
+FROM wardpearce/materialious-full:1.19.21
 
 # Holds sign-ups open only until the admin registers.
 COPY railway-start.mjs /app/railway-start.mjs

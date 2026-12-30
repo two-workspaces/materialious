@@ -1,7 +1,7 @@
 // Railway wrapper for materialious-full.
 // Unless PUBLIC_REGISTRATION_ALLOWED is set explicitly, sign-ups stay open only
 // until ADMIN_USERNAME exists, then the app restarts with them closed.
-// SQLite, not Postgres: 1.18.x declares UUIDV4 columns, which only SQLite accepts.
+// SQLite, not Postgres: 1.18.x declared UUIDV4 columns, which only SQLite accepts.
 import sqlite3 from 'sqlite3';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -10,6 +10,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dbFile = (process.env.DATABASE_CONNECTION_URI || '').replace(/^sqlite:\/\//, '');
 const admin = (process.env.ADMIN_USERNAME || '').trim();
 process.env.PUBLIC_ADMIN_USERNAMES ||= admin;
+// Since 1.19 sign-in is limited to 10 tries a minute per address. Railway sends
+// "visitor, edge node"; without this everyone shares the edge node's limit.
+if (!process.env.ADDRESS_HEADER) Object.assign(process.env, { ADDRESS_HEADER: 'X-Forwarded-For', XFF_DEPTH: '2' });
 if (dbFile.startsWith('/')) mkdirSync(dbFile.slice(0, dbFile.lastIndexOf('/')) || '/', { recursive: true });
 
 function adminExists() {
