@@ -12,7 +12,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/two-workspaces/materialious:7926629"
+        "image": "ghcr.io/two-workspaces/materialious:246921d"
       },
       "networking": {
         "serviceDomains": {
